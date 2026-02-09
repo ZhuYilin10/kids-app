@@ -8,7 +8,7 @@ export const TtsService = {
   /**
    * Domestic Premium TTS (Volcengine/Doubao)
    */
-  async speak(text, voiceType = 'bv001_streaming') {
+  async speak(text: string, voiceType: string = 'bv001_streaming'): Promise<boolean> {
     if (!CONFIG.VOLC_APP_ID || !CONFIG.VOLC_ACCESS_TOKEN) {
       console.warn('Volcengine TTS credentials missing, falling back to system speech.');
       return false;

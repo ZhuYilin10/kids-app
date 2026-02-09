@@ -1,14 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, ScrollView, TextInput, KeyboardAvoidingView, Platform, Image, Modal } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, ScrollView, TextInput, KeyboardAvoidingView, Platform, Modal } from 'react-native';
 import * as Speech from 'expo-speech';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { LucideArrowLeft, LucideMic, LucideSend, LucideCamera, LucideStopCircle, LucideX } from 'lucide-react-native';
-import { AiService } from '../services/AiService';
+import { AiService, Persona, Message } from '../services/AiService';
 import { TtsService } from '../services/TtsService';
 
-export default function ChatScreen({ route, navigation }) {
+interface ChatScreenProps {
+  route: {
+    params: {
+      persona: Persona;
+    };
+  };
+  navigation: {
+    goBack: () => void;
+  };
+}
+
+export default function ChatScreen({ route, navigation }: ChatScreenProps) {
   const { persona } = route.params;
-  const [messages, setMessages] = useState([
+  const [messages, setMessages] = useState<Message[]>([
     { id: 1, text: `你好呀！我是${persona.name}，今天你想聊点什么呢？`, isAi: true }
   ]);
   const [inputText, setInputText] = useState('');
@@ -17,17 +28,19 @@ export default function ChatScreen({ route, navigation }) {
   const [showCamera, setShowCamera] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
   
-  const scrollViewRef = useRef();
-  const cameraRef = useRef(null);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const cameraRef = useRef<any>(null);
 
   useEffect(() => {
     speak(messages[0].text);
-    return () => Speech.stop();
+    return () => {
+      Speech.stop();
+    };
   }, []);
 
-  const speak = async (text) => {
+  const speak = async (text: string) => {
     // Try Premium Domestic TTS first
-    const success = await TtsService.speak(text, persona.voiceType || 'bv001_streaming');
+    const success = await TtsService.speak(text, persona.voiceType || 'bv001_v2_streaming');
     
     // Fallback to system speech if premium fails
     if (!success) {
@@ -39,11 +52,11 @@ export default function ChatScreen({ route, navigation }) {
     }
   };
 
-  const handleSend = async (textOverride = null, imageBase64 = null) => {
+  const handleSend = async (textOverride: string | null = null, imageBase64: string | null = null) => {
     const text = textOverride || inputText;
     if (!text.trim() && !imageBase64) return;
 
-    const userMsg = { id: Date.now(), text: text, isAi: false };
+    const userMsg: Message = { id: Date.now(), text: text, isAi: false };
     const newMessages = [...messages, userMsg];
     setMessages(newMessages);
     setInputText('');
@@ -52,7 +65,7 @@ export default function ChatScreen({ route, navigation }) {
     try {
       // Calling DOMESTIC AI (MiniMax)
       const aiResponse = await AiService.chat(newMessages, persona, imageBase64);
-      const aiMsg = { 
+      const aiMsg: Message = { 
         id: Date.now() + 1, 
         text: aiResponse, 
         isAi: true 
@@ -106,7 +119,7 @@ export default function ChatScreen({ route, navigation }) {
         ref={scrollViewRef}
         style={styles.chatArea}
         contentContainerStyle={{ padding: 20 }}
-        onContentSizeChange={() => scrollViewRef.current.scrollToEnd({ animated: true })}
+        onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
       >
         {messages.map(m => (
           <View key={m.id} style={[styles.msgWrapper, m.isAi ? styles.aiWrapper : styles.userWrapper]}>

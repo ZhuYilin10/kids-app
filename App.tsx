@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import HomeScreen from './src/screens/HomeScreen';
 import ChatScreen from './src/screens/ChatScreen';
+import { Persona } from './src/services/AiService';
 
 export default function App() {
-  const [currentPersona, setCurrentPersona] = useState(null);
+  const [currentPersona, setCurrentPersona] = useState<Persona | null>(null);
 
   // Fake navigation objects to keep existing screen code working
   const navigation = {
-    navigate: (screen, params) => {
+    navigate: (screen: string, params: { persona: Persona }) => {
       if (screen === 'Chat') setCurrentPersona(params.persona);
       if (screen === 'Home') setCurrentPersona(null);
     },
@@ -15,7 +16,7 @@ export default function App() {
   };
 
   const route = {
-    params: { persona: currentPersona }
+    params: { persona: currentPersona! }
   };
 
   if (currentPersona) {

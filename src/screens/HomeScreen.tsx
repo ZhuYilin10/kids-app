@@ -1,14 +1,21 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, StatusBar, ScrollView } from 'react-native';
+import { Persona } from '../services/AiService';
 
-const PERSONAS = [
+const PERSONAS: Persona[] = [
   { id: 'joy', name: '小佳', role: '你的好朋友', color: '#FFD700', icon: '🤖', description: '我会陪你聊天，回答你的各种问题哦！', voiceType: 'bv001_v2_streaming' },
   { id: 'bard', name: '故事大王', role: '讲好听的故事', color: '#FF69B4', icon: '📖', description: '想听白雪公主还是外星冒险？找我就对啦！', voiceType: 'bv001_v2_streaming' },
   { id: 'doctor', name: '科学博士', role: '探索科学奥秘', color: '#1E90FF', icon: '🧪', description: '为什么天空是蓝色的？我会告诉你答案！', voiceType: 'bv002_v2_streaming' },
   { id: 'seeker', name: '识物专家', role: '带你认识世界', color: '#32CD32', icon: '📷', description: '拍张照片，我能告诉你这是什么宝贝。', voiceType: 'bv001_v2_streaming' },
 ];
 
-export default function HomeScreen({ navigation }) {
+interface HomeScreenProps {
+  navigation: {
+    navigate: (screen: string, params: { persona: Persona }) => void;
+  };
+}
+
+export default function HomeScreen({ navigation }: HomeScreenProps) {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />

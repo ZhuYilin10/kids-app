@@ -1,5 +1,21 @@
 import { CONFIG } from '../constants/Config';
 
+export interface Persona {
+  id: string;
+  name: string;
+  role: string;
+  description: string;
+  color: string;
+  icon: string;
+  voiceType?: string;
+}
+
+export interface Message {
+  id: number;
+  text: string;
+  isAi: boolean;
+}
+
 const MINIMAX_ANTHROPIC_URL = 'https://api.minimaxi.com/anthropic/v1/messages';
 const DOUBAO_URL = `${CONFIG.DOUBAO_BASE_URL}/chat/completions`;
 
@@ -8,7 +24,7 @@ export const AiService = {
    * Domestic AI Text Completion
    * We now have two engines: MiniMax (for Vision/Chat) and Doubao (for reliable logic)
    */
-  async chat(messages, persona, imageBase64 = null) {
+  async chat(messages: Message[], persona: Persona, imageBase64: string | null = null): Promise<string> {
     // If it's the Science Doctor or specific complex request, use Doubao.
     // Otherwise, default to MiniMax.
     if (persona.id === 'doctor' && !imageBase64) {
@@ -17,14 +33,15 @@ export const AiService = {
     return this.callMiniMax(messages, persona, imageBase64);
   },
 
-  async callMiniMax(messages, persona, imageBase64) {
+  async callMiniMax(messages: Message[], persona: Persona, imageBase64: string | null): Promise<string> {
     const systemPrompt = `你现在是${persona.name}，一个专门为小朋友设计的${persona.role}。性格设定：${persona.description}。
     【核心规则】
     1. 必须全程使用【中文】与小朋友交流，绝对不要说英文。
     2. 语气亲切、活泼，多用叠词（如“好哒”、“看一看”）。
     3. 使用简单的词汇，保证小朋友能听懂。
     4. 回复要短小精悍，适合语音朗读（控制在3句以内）。`;
-    const formattedMessages = messages.map(msg => ({
+    
+    const formattedMessages: any[] = messages.map(msg => ({
       role: msg.isAi ? 'assistant' : 'user',
       content: msg.text,
     }));
@@ -33,7 +50,7 @@ export const AiService = {
       const lastMsg = formattedMessages[formattedMessages.length - 1];
       lastMsg.content = [
         { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 } },
-        { type: 'text', text: lastMsg.text || '请看看这是什么？' }
+        { type: 'text', text: lastMsg.content || '请看看这是什么？' }
       ];
     }
 
@@ -59,7 +76,7 @@ export const AiService = {
     }
   },
 
-  async callDoubao(messages, persona) {
+  async callDoubao(messages: Message[], persona: Persona): Promise<string> {
     const systemPrompt = `你现在是${persona.name}，一个专门为小朋友设计的${persona.role}。性格设定：${persona.description}。
     【核心规则】
     1. 必须全程使用【中文】与小朋友交流，绝对不要说英文。
